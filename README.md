@@ -19,6 +19,14 @@
 
 </div>
 
+## Android 与 NAS（0.3.0 测试版）
+
+[安装、升级与平台差异](Hub/README.md) · [Docker Compose](Hub/compose.yaml) · [Android 与 NAS 解决方案](Hub/MiHomeHub.slnx)
+
+两端直接使用 Windows 和 macOS 的 Avalonia 主窗口、页面和业务代码。Android 安装 APK 后在本机运行。NAS 部署 Docker 后，用浏览器打开 `https://NAS局域网IP:8788/`，输入 NAS 访问密钥。进入主窗口后，按桌面版的流程扫码登录米家。
+
+下方截图和功能列表以 Windows 和 macOS 为准。系统桌面组件、全局快捷键、摄像头实时解码等能力仍有平台差异。由 0.2.0 升级前请先备份，旧版独立面板的登录和规则不会自动迁移。
+
 <p align="center">
   <img src="docs/screenshots/hero.jpg" alt="MiHomeHub 控制中心与桌面组件同屏" width="100%">
 </p>

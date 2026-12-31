@@ -519,7 +519,7 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>小爱同学浮层的语音输入按钮：语音识别在 AI 分栏里配置，开发入口不展示时一并隐藏。</summary>
     [JsonIgnore]
-    public bool VoiceMicVisible => DeveloperEntriesVisible;
+    public bool VoiceMicVisible => DeveloperEntriesVisible && PlatformInfo.HasDesktopIntegration;
 
     /// <summary>语音输入快捷键（如 Ctrl + Alt + Shift + Q / Fn），快捷键变动时同步过来；空串表示没绑 / 已停用。</summary>
     private string _voiceDictationHotkeyHint = "";

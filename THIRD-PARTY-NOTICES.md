@@ -9,6 +9,8 @@
 | --- | --- | --- | --- |
 | Avalonia | 11.3.9 | 跨平台 UI 框架 | MIT |
 | Avalonia.Desktop | 11.3.9 | 桌面后端 | MIT |
+| Avalonia.Headless、Avalonia.Skia | 11.3.9 | Android 和 NAS 上的 Avalonia 窗口及离屏渲染 | MIT |
+| SkiaSharp、SkiaSharp.NativeAssets.Linux.NoDependencies | 3.116.1 | 位图与 NAS 原生渲染 | MIT |
 | Avalonia.Themes.Fluent | 11.3.9 | Fluent 主题 | MIT |
 | Avalonia.Svg.Skia | 11.3.0 | SVG 图标渲染 | MIT |
 | CommunityToolkit.Mvvm | 8.4.0 | MVVM / RelayCommand | MIT |
@@ -20,6 +22,10 @@
 - Avalonia.Svg.Skia：https://github.com/wieslawsoltes/Svg.Skia
 - CommunityToolkit.Mvvm：https://github.com/CommunityToolkit/dotnet
 - QRCoder：https://github.com/codebude/QRCoder
+
+## Android 与 NAS 的中文字体
+
+[Noto Sans CJK SC Regular](https://github.com/notofonts/noto-cjk/tree/main/Sans/OTF/SimplifiedChinese) 按 SIL Open Font License 1.1 分发。原字体的版权信息保存在字体文件中。许可全文见源码中的 [Hub/Fonts/OFL.txt](Hub/Fonts/OFL.txt) 和安装包里的 `notices/OFL.txt`。
 
 ## 传递依赖（随上述组件引入）
 

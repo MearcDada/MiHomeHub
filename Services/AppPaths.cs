@@ -13,8 +13,13 @@ namespace MiHomeHub.Services;
 /// </summary>
 public static class AppPaths
 {
+#if MHH_PORTABLE
+    // 宿主在创建任何 Store 之前指定私有目录，禁止回退到桌面版用户数据。
+    public static readonly string Dir = PortablePlatform.DataDirectory;
+#else
     public static readonly string Dir = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Feiyu", "MiHomeHub");
+#endif
 
     /// <summary>用户设置与界面偏好：app / 主题 / 快捷键 / 窗口位置 / 桌面布局 / 定时 / 天气城市 / 隐私开关。</summary>
     public static readonly string ConfigDir = Path.Combine(Dir, "config");

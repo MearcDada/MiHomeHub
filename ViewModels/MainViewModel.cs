@@ -1706,7 +1706,9 @@ public partial class MainViewModel : ObservableObject
 
         // 启动后无感检查更新：24 小时内查过就跳过联网；缓存里的「有更新」由
         // NotifyCachedUpdate 在托盘就绪后补提示（构造函数里 NotifyUser 还没注入）。
+#if !MHH_PORTABLE
         if (UpdateService.ShouldAutoCheck()) _ = AutoCheckUpdateAsync();
+#endif
 
         if (ctorSw.ElapsedMilliseconds > 150)
             RuntimeDiagnostics.Note($"vm ctor {ctorSw.ElapsedMilliseconds}ms");

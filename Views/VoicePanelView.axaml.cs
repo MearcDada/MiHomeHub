@@ -77,7 +77,9 @@ public partial class VoicePanelView : UserControl
         if (e.Key == Key.Escape)
         {
             e.Handled = true;
-            if (Vm is { } vm) vm.IsVoiceOpen = false;
+            // 输入框已处理 Esc，独立窗收不到冒泡事件，要走它自己的关闭入口。
+            if (PopupMode) CloseRequested?.Invoke(this, EventArgs.Empty);
+            else if (Vm is { } vm) vm.IsVoiceOpen = false;
             return;
         }
         if (e.Key != Key.Enter) return;

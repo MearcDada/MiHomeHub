@@ -3,6 +3,7 @@
              xmlns:m="clr-namespace:MiHomeHub.Models"
              xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
              xmlns:ctl="clr-namespace:MiHomeHub.Controls"
+             xmlns:svc="clr-namespace:MiHomeHub.Services"
              x:Class="MiHomeHub.Views.TrendCardDialogView"
              x:DataType="vm:MainViewModel">
     <UserControl.Styles>
@@ -167,6 +168,7 @@
                                       ToolTip.Tip="在首页「数据看板」里显示这张卡" />
                         <!-- 桌面：数据卡一卡一窗，不用再选分区；关掉只收起，位置尺寸都保留 -->
                         <ToggleButton Grid.Column="3" Classes="Chip" Content="桌面"
+                                      IsEnabled="{x:Static svc:PlatformInfo.HasDesktopIntegration}"
                                       VerticalAlignment="Center"
                                       IsChecked="{Binding IsOnDesktop, Mode=TwoWay}"
                                       ToolTip.Tip="放到桌面组件；和首页开关互不影响，关掉只收起并保留原位" />
@@ -221,7 +223,7 @@
                         </StackPanel>
                     </Grid>
                     <!-- 与设置 → 桌面组件里的「详细信息展示情况」是同一份设置，两处改哪边都同步 -->
-                    <Grid ColumnDefinitions="*,Auto">
+                    <Grid ColumnDefinitions="*,Auto" IsEnabled="{x:Static svc:PlatformInfo.HasDesktopIntegration}">
                         <TextBlock Text="详细信息展示" FontSize="13.5" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextBrush}"
                                    ToolTip.Tip="桌面数据卡的时间范围、设备来源与右侧详细读数什么时候显示" />

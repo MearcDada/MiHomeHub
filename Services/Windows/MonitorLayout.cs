@@ -41,6 +41,7 @@ internal static class MonitorLayout
     {
         // macOS 走 CoreGraphics 枚举：Win32 的 EnumDisplayMonitors 在 macOS 上根本不存在
         if (OperatingSystem.IsMacOS()) return MacOsDisplay.All();
+        if (!OperatingSystem.IsWindows()) return [];
 
         var list = new List<MonitorInfo>();
         var gate = GCHandle.Alloc(list);

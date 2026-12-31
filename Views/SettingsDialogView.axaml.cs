@@ -20,6 +20,10 @@ public partial class SettingsDialogView : UserControl
     public SettingsDialogView()
     {
         InitializeComponent();
+#if MHH_PORTABLE
+        // 这些选项需要 OS 桌面、系统托盘或桌面安装器。
+        DesktopStartupCard.IsEnabled = DesktopWidgetsTab.IsEnabled = DesktopUpdateCard.IsEnabled = false;
+#endif
         // 显示器可能随时插拔：每次打开设置按当下的屏重建「小窗屏幕」候选
         Loaded += (_, _) =>
         {

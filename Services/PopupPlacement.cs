@@ -376,6 +376,12 @@ internal static class PopupPlacement
     /// </summary>
     public static (PixelRect WorkArea, double Scale) CornerWorkArea(Window win, int screenIndex)
     {
+#if MHH_PORTABLE
+        // 离屏平台的虚拟显示器大于实际传给手机和浏览器的画面。
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime
+            { MainWindow.ClientSize: { Width: > 0, Height: > 0 } size })
+            return (new PixelRect(0, 0, (int)size.Width, (int)size.Height), 1);
+#endif
         var screens = ScreensOf(win);
         var screen = screenIndex >= 0 && screens is { } s && screenIndex < s.All.Count
             ? s.All[screenIndex]

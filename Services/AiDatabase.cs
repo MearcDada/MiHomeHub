@@ -119,7 +119,8 @@ internal static class AiDatabase
         {
             if (_ready) return;
 
-            Directory.CreateDirectory(AppPaths.DataDir);
+            // 自定义数据库路径也只创建该库所在目录，测试或隔离运行无需访问桌面用户数据。
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(DbPath))!);
             using var conn = new SqliteConnection(new SqliteConnectionStringBuilder
             {
                 DataSource = DbPath,

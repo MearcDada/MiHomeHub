@@ -100,6 +100,9 @@ public partial class App : Application
 
         // 卡片投影偏好可能在启动前就是关闭状态，先落到资源再建窗口，避免首帧闪一下投影
         CardShadowScope.Apply(AppSettingsStore.CardShadow);
+#if MHH_PORTABLE
+        InitializePortableWindow();
+#else
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             // 安装/卸载/预览是独立任务：只建安装窗口，不碰单实例之外的托盘、桌面组件和主界面。
@@ -281,6 +284,7 @@ public partial class App : Application
                 // 字体预热失败不影响启动
             }
         }
+#endif
         base.OnFrameworkInitializationCompleted();
     }
 
@@ -436,6 +440,18 @@ public partial class App : Application
         timer.Start();
     }
 
+    private void RegisterSystemEntries(MainWindow main)
+    {
+        if (main.DataContext is not MainViewModel vm) return;
+        SystemEntryHost.Register(
+            openMainWindow: () => ShowMainWindow(main),
+            openTrayMenu: () => OpenTrayMenuFromHotkey(main),
+            openCameraWall: () => OpenCameraWall(main),
+            openVoicePopup: () => VoicePopupHost.Open(vm),
+            openAiChat: () => vm.OpenAiChatCommand.Execute(null),
+            openVoiceInput: vm.ToggleVoiceInputFromEntry);
+    }
+
     private void SetupTray(MainWindow main, IClassicDesktopStyleApplicationLifetime desktop, bool silent)
     {
         _trayMenu = new TrayMenuWindow((MainViewModel)main.DataContext!);
@@ -448,16 +464,7 @@ public partial class App : Application
         _trayMenu.ExitRequested += main.ExitApplication;
 
         // 快捷键里的内置系统入口：把窗口 / 托盘 / 弹窗的动作交给 App 落地
-        if (main.DataContext is MainViewModel hotkeyVm)
-        {
-            SystemEntryHost.Register(
-                openMainWindow: () => ShowMainWindow(main),
-                openTrayMenu: () => OpenTrayMenuFromHotkey(main),
-                openCameraWall: () => OpenCameraWall(main),
-                openVoicePopup: () => VoicePopupHost.Open(hotkeyVm),
-                openAiChat: () => hotkeyVm.OpenAiChatCommand.Execute(null),
-                openVoiceInput: hotkeyVm.ToggleVoiceInputFromEntry);
-        }
+        RegisterSystemEntries(main);
 
         // 托盘消息挂在窗口句柄上，得等窗口真正创建出来
         void Start(object? sender, EventArgs e)
@@ -899,6 +906,10 @@ public partial class App : Application
     // 托盘菜单的重启也走这里，同样回到主界面。
     internal static void RestartApplication(MainWindow main)
     {
+#if MHH_PORTABLE
+        // APK 和容器由宿主管理生命周期，不能拉起桌面安装器或新进程。
+        return;
+#else
         // 先放掉单实例互斥体再拉新进程：否则新进程会判定已有实例在跑、弹一下旧窗口就退出
         Services.Windows.SingleInstance.Release();
         // 桌面归属同理：新进程比本进程先起来，不放锁它抢不到桌面、起来就没有桌面组件
@@ -928,5 +939,6 @@ public partial class App : Application
         if (Environment.ProcessPath is { } exe)
             Process.Start(new ProcessStartInfo(exe, "--show") { UseShellExecute = true });
         main.ExitApplication();
+#endif
     }
 }

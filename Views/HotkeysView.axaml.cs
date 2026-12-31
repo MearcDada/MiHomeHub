@@ -15,6 +15,10 @@ public partial class HotkeysView : UserControl
     public HotkeysView()
     {
         InitializeComponent();
+#if MHH_PORTABLE
+        ScopeHint.Text = "窗口获得焦点时，按组合键依次执行控制卡片";
+        ScopeLabel.Text = "窗口快捷键";
+#endif
     }
 
     /// <summary>新建：先在 VM 里重置草稿，再开编辑弹窗。</summary>

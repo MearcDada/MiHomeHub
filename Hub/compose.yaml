@@ -1,0 +1,31 @@
+services:
+  mihomehub:
+    image: mihomehub:0.3.0
+    restart: unless-stopped
+    # 局域网 Web 入口走 HTTPS，明文端口仅供主机健康检查和反向代理。
+    network_mode: host
+    environment:
+      HUB_ACCESS_KEY: ${HUB_ACCESS_KEY:?Please set HUB_ACCESS_KEY in Hub/.env}
+      HUB_DATA_DIR: /home/app/.mihomehub
+      TZ: ${TZ:-Asia/Shanghai}
+      HUB_WEB_PORT: ${HUB_WEB_PORT:-8788}
+      HUB_WEB_IP: ${HUB_WEB_IP:-}
+      HUB_PORT: ${HUB_PORT:-8787}
+      ASPNETCORE_URLS: http://127.0.0.1:${HUB_PORT:-8787}
+      HUB_HEALTH_URL: http://127.0.0.1:${HUB_PORT:-8787}/healthz
+    volumes:
+      - climate:/home/app
+    security_opt:
+      - no-new-privileges=true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    healthcheck:
+      test: ["CMD", "dotnet", "MiHomeHub.Server.dll", "--healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  climate:

@@ -1,4 +1,11 @@
 # Build results
+Hub/.env
+Hub/data/
+Hub/.local/
+*.jks
+*.keystore
+*.apk
+*.aab
 [Bb]in/
 [Oo]bj/
 [Oo]ut/

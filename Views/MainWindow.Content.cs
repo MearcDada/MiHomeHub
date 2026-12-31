@@ -172,7 +172,12 @@ public partial class MainWindow
     {
         var isMac = OperatingSystem.IsMacOS();
         if (FindMainControl<StackPanel>("MacLights") is { } mac) mac.IsVisible = isMac;
-        if (FindMainControl<StackPanel>("WinCaptionButtons") is { } win) win.IsVisible = !isMac;
+        if (FindMainControl<StackPanel>("WinCaptionButtons") is { } win)
+#if MHH_PORTABLE
+            win.IsVisible = false;
+#else
+            win.IsVisible = !isMac;
+#endif
     }
 
     private void EnsureMainContent()

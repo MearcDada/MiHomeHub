@@ -177,7 +177,7 @@ xmlns:svc="clr-namespace:MiHomeHub.Services"
                     <Button Classes="Tab" Classes.on="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=3}"
 Tag="3" Click="OnTabClick" Content="外观" />
                     <Button Classes="Tab" Classes.on="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=4}"
-                            Tag="4" Click="OnTabClick" Content="桌面组件" />
+                            x:Name="DesktopWidgetsTab" Tag="4" Click="OnTabClick" Content="桌面组件" />
                     <Button Classes="Tab" Classes.on="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=5}"
                             Tag="5" Click="OnTabClick" IsVisible="{Binding DeveloperEntriesVisible}">
                         <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
@@ -194,7 +194,7 @@ Tag="3" Click="OnTabClick" Content="外观" />
 
             <!-- 通用：只放应用自身怎么跑，界面长相交给「外观」，设备与摄像头交给「设备」 -->
             <StackPanel Spacing="14" IsVisible="{Binding SettingsTab, Converter={StaticResource IntEq}, ConverterParameter=0}">
-                <Border Classes="Card">
+                <Border x:Name="DesktopStartupCard" Classes="Card">
                     <StackPanel Spacing="20">
                         <TextBlock Text="启动与窗口" FontSize="14.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextBrush}" />
@@ -2185,7 +2185,7 @@ Tag="3" Click="OnTabClick" Content="外观" />
                 </Border>
 
                 <!-- 更新：GitHub Release 全量包，校验 SHA256 后交安装器静默替换 -->
-                <Border Classes="Card">
+                <Border x:Name="DesktopUpdateCard" Classes="Card">
                     <StackPanel Spacing="16">
                         <TextBlock Text="更新" FontSize="14.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextBrush}" />

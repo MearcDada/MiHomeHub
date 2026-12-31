@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="MiHomeHub.Shared/MiHomeHub.Shared.csproj" />
+  <Project Path="MiHomeHub.Android/MiHomeHub.Android.csproj" />
+  <Project Path="MiHomeHub.Server/MiHomeHub.Server.csproj" />
+  <Project Path="../Sdk/MiHomeHub.Plugin.Sdk/MiHomeHub.Plugin.Sdk.csproj" />
+</Solution>

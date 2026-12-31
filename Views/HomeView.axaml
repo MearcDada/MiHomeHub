@@ -1278,6 +1278,7 @@
                          别让没有摄像头的家看一张永远 0/0 的空卡；数字是在线台数 / 总台数。
                          点它开监控大屏（不是设备清单）：所有画面一屏铺开，每一路能单独静音 / 停止。 -->
                     <Button Classes="StatCard" Margin="0,0,10,10" Command="{Binding OpenCameraListCommand}"
+                            IsEnabled="{Binding SupportsCameraLive}"
                             IsVisible="{Binding HasCameras}"
                             ToolTip.Tip="点击打开监控大屏（所有摄像头一屏看）">
                         <Panel>

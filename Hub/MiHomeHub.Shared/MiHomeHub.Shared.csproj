@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>MiHomeHub</AssemblyName>
+    <RootNamespace>MiHomeHub</RootNamespace>
+    <!-- 桌面打包脚本从主项目读取版本号，此处也使用同一来源。 -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../MiHomeHub.csproj')), '&lt;Version&gt;([^&lt;]+)&lt;/Version&gt;').Groups[1].Value)</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <UseAvalonia>true</UseAvalonia>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <CameraAssetRid>portable</CameraAssetRid>
+    <DefineConstants>$(DefineConstants);MHH_PORTABLE</DefineConstants>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <Import Project="../../MiHomeHub.Shared.props" />
+  <ItemGroup>
+    <ProjectReference Include="../../Sdk/MiHomeHub.Plugin.Sdk/MiHomeHub.Plugin.Sdk.csproj" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.9" />
+    <PackageReference Include="Avalonia.Skia" Version="11.3.9" />
+    <!-- 保留桌面程序集名和逻辑资源路径。所有页面和命令直接从同一份源代码编译。 -->
+    <Compile Include="../../App.axaml.cs" Link="App.axaml.cs" />
+    <Compile Include="../../Controls/**/*.cs" Exclude="../../Controls/**/obj/**;../../Controls/**/bin/**" Link="Controls/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Converters/**/*.cs" Exclude="../../Converters/**/obj/**;../../Converters/**/bin/**" Link="Converters/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../FloorPlan/**/*.cs" Exclude="../../FloorPlan/**/obj/**;../../FloorPlan/**/bin/**" Link="FloorPlan/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Models/**/*.cs" Exclude="../../Models/**/obj/**;../../Models/**/bin/**" Link="Models/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Services/**/*.cs" Exclude="../../Services/SecretStore.cs;../../Services/**/obj/**;../../Services/**/bin/**" Link="Services/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../ViewModels/**/*.cs" Exclude="../../ViewModels/**/obj/**;../../ViewModels/**/bin/**" Link="ViewModels/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Views/**/*.cs" Exclude="../../Views/**/obj/**;../../Views/**/bin/**" Link="Views/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../Widgets/**/*.cs" Exclude="../../Widgets/**/obj/**;../../Widgets/**/bin/**" Link="Widgets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaXaml Include="../../App.axaml" Link="App.axaml" />
+    <AvaloniaXaml Include="../../Controls/**/*.axaml" Link="Controls/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaXaml Include="../../Themes/**/*.axaml" Link="Themes/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaXaml Include="../../Views/**/*.axaml" Link="Views/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../../Assets/**/*" Exclude="../../Assets/camera/**" Link="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../Fonts/NotoSansCJKsc-Regular.otf" Link="Fonts/NotoSansCJKsc-Regular.otf" />
+    <EmbeddedResource Include="../../Assets/camera/camera-qualities.json" LogicalName="MiHomeHub.camera.camera-qualities.json" />
+    <Content Include="../../MiHomeHub.settings.json" Link="MiHomeHub.settings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

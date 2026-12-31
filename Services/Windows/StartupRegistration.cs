@@ -36,7 +36,7 @@ public static class StartupRegistration
         // macOS：开机启动 = LaunchAgent（~/Library/LaunchAgents/com.mihomehub.app.plist）
         if (OperatingSystem.IsMacOS())
             return ExecutablePath is { } exe && MacOsLaunchAgent.IsEnabled(exe);
-        return Command is { } cmd && string.Equals(Read(), cmd, StringComparison.OrdinalIgnoreCase);
+        return OperatingSystem.IsWindows() && Command is { } cmd && string.Equals(Read(), cmd, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>写入 / 删除启动项，返回是否成功。</summary>
@@ -49,6 +49,7 @@ public static class StartupRegistration
             _lastError = MacOsLaunchAgent.LastError;
             return ok;
         }
+        if (!OperatingSystem.IsWindows()) return false;
         var cmd = Command;
         if (cmd is null) return false;
         return enabled ? Write(cmd) : Delete();
@@ -72,7 +73,7 @@ public static class StartupRegistration
                 _lastError = MacOsLaunchAgent.LastError;
                 return;
             }
-            if (!AppSettingsStore.AutoStart) return;
+            if (!OperatingSystem.IsWindows() || !AppSettingsStore.AutoStart) return;
             var cmd = Command;
             if (cmd is null || string.Equals(Read(), cmd, StringComparison.OrdinalIgnoreCase)) return;
             Write(cmd);

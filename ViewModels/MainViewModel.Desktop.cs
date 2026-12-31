@@ -211,7 +211,7 @@ public partial class MainViewModel : IDeviceCardHost
     /// 摄像头实时画面与桌面监控分区在 macOS 上照常可用（内置画面源 + 系统解码）；
     /// 桌面数据卡也已在 macOS 落地（NSWindow 桌面层 + 自建磨砂层）。
     /// </summary>
-    public bool SupportsCameraLive => true;
+    public bool SupportsCameraLive => PlatformInfo.HasDesktopIntegration;
 
     private bool _syncingDesktopWidgetsEnabled;
 
@@ -383,7 +383,7 @@ public partial class MainViewModel : IDeviceCardHost
     /// 摄像头例外：它进不了普通设备分区（分区卡上只有一排设备小卡，摆不下实时画面），
     /// 点一下直接摆一块监控卡、钉住这台摄像头。
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanAddToDesktop))]
     private void AddToDesktop(MijiaDevice? device)
     {
         if (device == null) return;
@@ -394,6 +394,8 @@ public partial class MainViewModel : IDeviceCardHost
         }
         DesktopHost.OpenGroupPicker(device);
     }
+
+    private bool CanAddToDesktop => PlatformInfo.HasDesktopIntegration;
 
     /// <summary>设备列表换代后触发一次（由 UpdateStats 统一出口调用）。</summary>
     private void RaiseDevicesReloaded()

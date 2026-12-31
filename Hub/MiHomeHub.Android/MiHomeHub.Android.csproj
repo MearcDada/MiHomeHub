@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android36.1</TargetFramework>
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <ApplicationId>io.mearc.mihomehub.climate</ApplicationId>
+    <RootNamespace>MiHomeHub.Mobile</RootNamespace>
+    <ApplicationVersion>3</ApplicationVersion>
+    <ApplicationDisplayVersion>0.3.0</ApplicationDisplayVersion>
+    <AndroidPackageFormats>apk</AndroidPackageFormats>
+    <RuntimeIdentifiers Condition="'$(RuntimeIdentifier)' == ''">android-arm64</RuntimeIdentifiers>
+    <PublishTrimmed>false</PublishTrimmed>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
+    <AndroidEnableMarshalMethods>false</AndroidEnableMarshalMethods>
+    <!-- Use the same HTTP cookie and redirect behavior as the desktop and NAS clients. -->
+    <UseNativeHttpHandler>false</UseNativeHttpHandler>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MiHomeHub.Shared/MiHomeHub.Shared.csproj" />
+    <AndroidAsset Include="../../LICENSE;../../NOTICE;../../THIRD-PARTY-NOTICES.md;../Fonts/OFL.txt" Link="notices/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

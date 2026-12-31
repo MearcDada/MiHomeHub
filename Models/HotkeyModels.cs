@@ -232,16 +232,20 @@ public static class HotkeySystemEntries
     {
         new(MainWindow, "主界面", "打开米家控制中心主窗口", "GeoHome",
             HotkeyModifier.Ctrl | HotkeyModifier.Alt | HotkeyModifier.Shift, 0x4D),
+#if !MHH_PORTABLE
         new(TrayMenu, "托盘菜单", "在鼠标位置弹出托盘菜单", "GeoTray",
             HotkeyModifier.Ctrl | HotkeyModifier.Alt | HotkeyModifier.Shift, 0x54),
         new(CameraWall, "监控大屏", "打开摄像头监控大屏", "GeoCamera",
             HotkeyModifier.Ctrl | HotkeyModifier.Alt | HotkeyModifier.Shift, 0x43),
+#endif
         new(XiaoAi, "小爱同学", "弹出小爱语音指令窗", "GeoSpeaker",
             HotkeyModifier.Ctrl | HotkeyModifier.Alt | HotkeyModifier.Shift, 0x41),
         new(AiChat, "小爱管家", "打开 AI 小爱管家对话窗", "GeoSparkle",
             HotkeyModifier.Ctrl | HotkeyModifier.Alt | HotkeyModifier.Shift, 0x4B, developerOnly: true),
+#if !MHH_PORTABLE
         new(VoiceInput, "语音输入", "短按开关语音输入，长按说话、松开结束", "GeoMic",
             VoiceInputDefaultModifiers, VoiceInputDefaultKey, developerOnly: true),
+#endif
     };
 
     // Windows 键盘的 Fn 键由固件拦下、基本不上报给系统，默认给一组能直接按的组合（Mac 上 Fn 可上报，仍用 Fn）

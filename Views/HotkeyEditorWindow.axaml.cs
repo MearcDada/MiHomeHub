@@ -124,7 +124,7 @@ public partial class HotkeyEditorWindow : Window
     };
 
     /// <summary>Avalonia Key → Win32 虚拟键码；只映射录制实际用得上的字母、数字、F 键与常用键。</summary>
-    private static int ToVirtualKey(Key key)
+    internal static int ToVirtualKey(Key key)
     {
         if (key is >= Key.A and <= Key.Z) return 0x41 + ((int)key - (int)Key.A);
         if (key is >= Key.D0 and <= Key.D9) return 0x30 + ((int)key - (int)Key.D0);

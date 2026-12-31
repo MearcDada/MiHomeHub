@@ -411,7 +411,12 @@ internal sealed class CardDragEngine
             var threshold = _trigger == CardDragTrigger.Drag ? DragThreshold : HoldSlop;
             if (Math.Abs(p0.X - _start.X) > threshold || Math.Abs(p0.Y - _start.Y) > threshold)
             {
-                if (_trigger == CardDragTrigger.Drag) BeginDrag();
+                var canDrag = _trigger == CardDragTrigger.Drag;
+#if MHH_PORTABLE
+                // 触屏分辨出拖动时，用户可能已经按够了长按时间。
+                canDrag |= DesktopSession.DeferredPressMilliseconds >= HoldMillis;
+#endif
+                if (canDrag) BeginDrag();
                 // 长按还没到点就滑走了：这一次是普通按压 / 拖动，不进排序
                 else CancelHold();
             }

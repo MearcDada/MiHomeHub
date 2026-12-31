@@ -28,7 +28,11 @@ namespace MiHomeHub.Services.Windows;
 /// </summary>
 internal static class GlobalHotkeyService
 {
+#if MHH_PORTABLE
+    internal static readonly WindowHotkeyBackend Backend = new();
+#else
     private static readonly IHotkeyBackend Backend = CreateBackend();
+#endif
 
     /// <summary>绑定命中（已在 UI 线程上投递）。</summary>
     public static event Action<HotkeyBinding>? Triggered;
@@ -222,6 +226,7 @@ internal sealed class WindowsHotkeyBackend : IHotkeyBackend
     /// <summary>开始录制：接下来按下的第一个非修饰键就是目标组合键，期间所有按键都不传给系统。</summary>
     public void BeginCapture()
     {
+        if (!OperatingSystem.IsWindows()) return;
         // 立刻置位：界面读 Capturing 不用等钩子线程跑完
         _capturing = true;
 

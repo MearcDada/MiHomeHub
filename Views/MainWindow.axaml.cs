@@ -1217,6 +1217,7 @@ public partial class MainWindow : SurfaceWindow
 
     private void OnTitleBarPressed(object? sender, PointerPressedEventArgs e)
     {
+#if !MHH_PORTABLE
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         if (e.ClickCount == 2)
         {
@@ -1233,6 +1234,7 @@ public partial class MainWindow : SurfaceWindow
         // 此刻窗口还没动，按下点的屏幕坐标就是光标的屏幕坐标（多屏负坐标也算得对）
         _titleDragPressCursor = this.PointToScreen(_titleDragPressPoint);
         e.Pointer.Capture(this);
+#endif
     }
 
     private void OnTitleDragMoved(object? sender, PointerEventArgs e)

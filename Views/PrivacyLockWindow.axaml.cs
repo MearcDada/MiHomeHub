@@ -26,6 +26,10 @@ public partial class PrivacyLockWindow : Window
     public PrivacyLockWindow()
     {
         InitializeComponent();
+#if MHH_PORTABLE
+        // 移动应用和 NAS 由宿主管理退出，不能在锁屏里终止共享进程。
+        ExitButton.IsVisible = false;
+#endif
         Closing += OnClosing;
     }
 
