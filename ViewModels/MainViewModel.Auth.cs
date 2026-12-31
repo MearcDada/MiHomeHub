@@ -615,7 +615,7 @@ public partial class MainViewModel : ObservableObject
         _suppressSpeakerSelect = true;
         SelectedSpeakerValue = null;
         _suppressSpeakerSelect = false;
-        DefaultSpeakerName = "";
+        UpdateDefaultSpeakerName();
         VoiceText = "";
         IsVoiceOpen = false;
         IsMusicOpen = false;

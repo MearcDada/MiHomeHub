@@ -135,6 +135,8 @@
 
 自己编译需要 Windows x64 与 .NET 10 SDK（版本由 `global.json` 固定），生成安装包还需 Inno Setup 6。
 
+用 Visual Studio 2026 编译桌面版时，打开仓库根目录的 [MiHomeHub.slnx](MiHomeHub.slnx)，选择 `Debug | Any CPU`，按 `Ctrl+Shift+B` 生成解决方案。VS 会先编译插件 SDK，再编译桌面程序，无需安装 Android 工作负载。
+
 ```bat
 build.cmd                  :: 编译 + 单文件发布 + 启动
 build.cmd -NoRun           :: 只编译

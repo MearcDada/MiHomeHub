@@ -367,6 +367,34 @@ internal sealed class MideaProvider : IThirdPartyProvider, IThirdPartyAiPanelSou
     }
 
 
+    /// <summary>账号清单只用于展示。已有本地记录的设备由正常的接入、授权和离线列表负责。</summary>
+    internal IReadOnlyList<MideaAccountDevice> AccountOnlyDevices(IEnumerable<string> cachedIds) =>
+        AccountOnlyDevicesFrom(ThirdPartyCredentialStore.Load("midea"),
+            _entries.Keys.Select(id => id.ToString()).Concat(cachedIds));
+
+    internal static IReadOnlyList<MideaAccountDevice> AccountOnlyDevicesFrom(
+        Dictionary<string, string> map, IEnumerable<string> knownIds)
+    {
+        var ids = CloudOwnedIdsFrom(map);
+        ids.ExceptWith(knownIds);
+        var rows = new List<MideaAccountDevice>();
+        foreach (var id in ids)
+        {
+            if (!long.TryParse(id, out var code) || code <= 0
+                || MapOf(map, "ignore", code) == "1" || MapOf(map, "removed", code) == "1")
+                continue;
+
+            var name = MapOf(map, "name", code);
+            var room = MapOf(map, "room", code);
+            var model = MapOf(map, "model", code);
+            if (string.IsNullOrWhiteSpace(name))
+                name = $"美的设备 {id[^Math.Min(4, id.Length)..]}";
+            var detail = string.Join(" · ", new[] { room, model }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            rows.Add(new MideaAccountDevice(name, detail));
+        }
+        return rows.OrderBy(d => d.Name, StringComparer.CurrentCulture).ThenBy(d => d.Detail).ToList();
+    }
+
     /// <summary>账号档案里的设备台数（最近一次登录从美居云端拉到的清单条数）。</summary>
     public static int CloudDeviceCount()
     {
@@ -416,7 +444,7 @@ internal sealed class MideaProvider : IThirdPartyProvider, IThirdPartyAiPanelSou
     /// 登录美居并把已发现的 v3 设备逐个授权：<b>每台设备一次</b>，成功一对就落盘一对，
     /// 中途失败不会丢已拿到的密钥。
     /// </summary>
-    public async Task<(int Ok, int Total, string Detail)> AuthorizeCloudAsync(
+    public async Task<(int Ok, int Total, string Detail, bool CatalogSynced)> AuthorizeCloudAsync(
         string account, string password, CancellationToken ct)
     {
         var targets = _entries.Values.Where(e => e.Info.Version == 3).ToList();
@@ -433,14 +461,17 @@ internal sealed class MideaProvider : IThirdPartyProvider, IThirdPartyAiPanelSou
         }
 
         var map = ThirdPartyCredentialStore.Load("midea");
+        // 新账号拉取清单失败时，也不能把上一个账号的设备显示在新账号下。
+        if (!string.Equals(map.GetValueOrDefault("account"), account, StringComparison.Ordinal))
+            ClearCatalog(map);
         map["account"] = account;
         // 密码跟账号一起存，同样整块加密；下次打开设置页直接回填，避免重复输入
         map["password"] = password;
         ThirdPartyCredentialStore.Save("midea", map);
 
         // 设备档案（真实型号 / 房间 / 图片）跟密钥无关，v2 设备也要，所以先拉再判 v3
-        await SaveCatalogAsync(cloud, ct);
-        if (targets.Count == 0) return (0, 0, "");
+        var catalogSynced = await SaveCatalogAsync(cloud, ct);
+        if (targets.Count == 0) return (0, 0, "", catalogSynced);
 
         var ok = 0;
         var detail = "";
@@ -468,16 +499,16 @@ internal sealed class MideaProvider : IThirdPartyProvider, IThirdPartyAiPanelSou
             }
         }
 
-        return (ok, targets.Count, detail);
+        return (ok, targets.Count, detail, catalogSynced);
     }
 
     /// <summary>
     /// 把云端设备档案落到凭据库：真实型号（卡片 / 设置页显示）、房间、以及服务端若下发的图片地址。
     /// <para>
-    /// 失败只记日志：拉不到档案不影响取密钥与设备控制。
+    /// 同步失败时提示界面，仍可继续给已发现的设备授权。
     /// </para>
     /// </summary>
-    private static async Task SaveCatalogAsync(MideaCloudClient cloud, CancellationToken ct)
+    private static async Task<bool> SaveCatalogAsync(MideaCloudClient cloud, CancellationToken ct)
     {
         List<MideaCloudAppliance> list;
         try
@@ -487,7 +518,7 @@ internal sealed class MideaProvider : IThirdPartyProvider, IThirdPartyAiPanelSou
         catch (Exception ex) when (ex is MideaCloudException or TimeoutException)
         {
             DesktopLog.Write($"midea catalog: {ex.Message}");
-            return;
+            return false;
         }
 
         // 字段清单落一份：确认官方到底有没有下发图片（现在是空，只有型号 / 类型 / 房间）
@@ -510,7 +541,7 @@ internal sealed class MideaProvider : IThirdPartyProvider, IThirdPartyAiPanelSou
         {
             // 账号下确实一台都没有：旧档案不能留着，否则换账号后还挂着上一张账号的型号
             ThirdPartyCredentialStore.Save("midea", map);
-            return;
+            return true;
         }
 
         foreach (var appliance in list)
@@ -534,6 +565,7 @@ internal sealed class MideaProvider : IThirdPartyProvider, IThirdPartyAiPanelSou
 
         var withModel = list.Count(a => !string.IsNullOrWhiteSpace(a.ProductModel));
         DesktopLog.Write($"midea catalog: devices={list.Count} model={withModel} image={list.Count(a => a.ImageUrl != null)}");
+        return true;
     }
 
     /// <summary>档案类字段整组清掉（换账号 / 账号里删过设备时旧档案不能残留），密钥与接入选择不动。</summary>

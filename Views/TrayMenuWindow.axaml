@@ -1106,8 +1106,9 @@
                                                 </Panel>
                                                 <ctl:RoundedImage Width="48" Height="48" CornerRadius="12"
                                                                   IsHitTestVisible="False"
-                                                                  IsVisible="{Binding HasCustomIcon}"
-                                                                  Source="{Binding CustomIcon.Image}" />
+                                                                  DataContext="{Binding CustomIcon}"
+                                                                  IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                  Source="{Binding Image}" />
                                             </Panel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0"
                                                         Spacing="3" HorizontalAlignment="Stretch">
@@ -1204,8 +1205,9 @@
                                                         </Panel>
                                                         <ctl:RoundedImage CornerRadius="14"
                                                                           IsHitTestVisible="False"
-                                                                          IsVisible="{Binding HasCustomIcon}"
-                                                                          Source="{Binding CustomIcon.Image}" />
+                                                                          DataContext="{Binding CustomIcon}"
+                                                                          IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                          Source="{Binding Image}" />
                                                     </Panel>
                                                 </Border>
                                             </Panel>
@@ -1336,8 +1338,9 @@
                                                 </Panel>
                                                 <ctl:RoundedImage Width="34" Height="34" CornerRadius="10"
                                                                   IsHitTestVisible="False"
-                                                                  IsVisible="{Binding HasCustomIcon}"
-                                                                  Source="{Binding CustomIcon.Image}" />
+                                                                  DataContext="{Binding CustomIcon}"
+                                                                  IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                  Source="{Binding Image}" />
                                             </Panel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,4,0"
                                                         Spacing="1" HorizontalAlignment="Stretch">
@@ -1419,8 +1422,9 @@
                                                         </Panel>
                                                         <ctl:RoundedImage CornerRadius="12"
                                                                           IsHitTestVisible="False"
-                                                                          IsVisible="{Binding HasCustomIcon}"
-                                                                          Source="{Binding CustomIcon.Image}" />
+                                                                          DataContext="{Binding CustomIcon}"
+                                                                          IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                                          Source="{Binding Image}" />
                                                     </Panel>
                                                 </Border>
                                             </Panel>
@@ -1557,10 +1561,10 @@
                         <Button Classes="TrayPlay" ToolTip.Tip="播放 / 暂停"
                                 Command="{Binding MediaTogglePlayCommand}">
                             <Viewbox Width="17" Height="17">
-                                <Panel Width="24" Height="24">
-                                    <Path Fill="White" IsVisible="{Binding !MediaSpeaker.IsPlaying}"
+                                <Panel Width="24" Height="24" DataContext="{Binding MediaSpeaker}">
+                                    <Path Fill="White" IsVisible="{Binding !IsPlaying}"
                                           Data="{StaticResource GeoPlay}" />
-                                    <Path Fill="White" IsVisible="{Binding MediaSpeaker.IsPlaying}"
+                                    <Path Fill="White" IsVisible="{Binding IsPlaying}"
                                           Data="{StaticResource GeoPauseIc}" />
                                 </Panel>
                             </Viewbox>
@@ -1591,13 +1595,15 @@
                         </Viewbox>
                         <Slider x:Name="TrayVolSlider" Grid.Column="1" Classes="DrSlider"
                                 Margin="8,0,8,0" Minimum="0" Maximum="100" TickFrequency="1"
-                                Value="{Binding MediaSpeaker.SpeakerVolume, Mode=TwoWay}"
-                                IsEnabled="{Binding MediaSpeaker.IsOnline}"
+                                DataContext="{Binding MediaSpeaker}"
+                                Value="{Binding SpeakerVolume, Mode=TwoWay}"
+                                IsEnabled="{Binding IsOnline}"
                                 ToolTip.Tip="音量" />
                         <TextBlock Grid.Column="2" MinWidth="26" TextAlignment="Right"
                                    VerticalAlignment="Center" FontSize="10.5"
                                    Foreground="{DynamicResource Text2Brush}"
-                                   Text="{Binding MediaSpeaker.SpeakerVolume, StringFormat='{}{0}%'}" />
+                                   DataContext="{Binding MediaSpeaker}"
+                                   Text="{Binding SpeakerVolume, StringFormat='{}{0}%'}" />
                     </Grid>
                 </StackPanel>
 

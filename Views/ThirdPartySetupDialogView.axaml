@@ -166,12 +166,12 @@
         <StackPanel Spacing="14">
             <!-- 正常页签内容：教程打开时整块换掉，不叠在表单上面 -->
             <StackPanel Spacing="14" IsVisible="{Binding !IsTuyaGuideOpen}">
-            <Border Classes="Card" IsVisible="{Binding ThirdPartySetupTab, Converter={StaticResource IntEq}, ConverterParameter=0}">
+            <Border Classes="Card" IsVisible="{Binding ShowThirdPartyLanSettings}">
                 <StackPanel Spacing="18">
                     <StackPanel Spacing="4">
                         <TextBlock Text="局域网接入" FontSize="14.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextBrush}" />
-                        <TextBlock Text="格力空调走局域网直连，不用登录账号；发现后就是一张普通空调卡"
+                        <TextBlock Text="格力空调和美的设备共用局域网设置。电脑与家电需要能在本地网络互相访问"
                                    Classes="Hint Sub" TextWrapping="Wrap" />
                     </StackPanel>
                     <Grid ColumnDefinitions="Auto,*,Auto">
@@ -222,7 +222,7 @@
                                        Foreground="{DynamicResource TextBrush}" />
                             <TextBox Text="{Binding ThirdPartyManualHosts, Mode=TwoWay}" Height="36" FontSize="12.5"
                                      Watermark="192.168.1.20, 192.168.1.21" />
-                            <TextBlock Text="广播被挡住或设备连不上时填空调 / 扫地机 IP（需到路由器里自行查找），多个用逗号分隔；保存后点「扫描」验证"
+                            <TextBlock Text="未自动发现时，可填写路由器中显示的设备 IP。多个地址用逗号分隔，保存后点「扫描」"
                                        Classes="Hint Sub" TextWrapping="Wrap" />
                         </StackPanel>
                         <Button Grid.Column="2" Classes="BtnGhost" Content="保存" VerticalAlignment="Top"
@@ -312,7 +312,7 @@
                     <StackPanel Spacing="4">
                         <TextBlock Text="美的美居" FontSize="14.5" FontWeight="SemiBold"
                                    Foreground="{DynamicResource TextBrush}" />
-                        <TextBlock Text="空调、除湿机、风扇、洗衣机、干衣机、蒸烤箱自动识别；v2 设备可直接控制"
+                        <TextBlock Text="登录后可查看美居账号中的设备。控制需要局域网连接，V2 设备可免登录直连"
                                    Classes="Hint Sub" TextWrapping="Wrap" />
                     </StackPanel>
                     <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding ShowMideaLoginForm}">
@@ -367,7 +367,7 @@
                             </StackPanel>
                         </Grid>
                     </StackPanel>
-                    <!-- 登录完成：收起输入框，只展示登录的账号 -->
+                    <!-- 登录完成后可以直接同步清单，不必先切换账号 -->
                     <Border Background="{DynamicResource SubCardBrush}" CornerRadius="12" Padding="14,12"
                             IsVisible="{Binding ShowMideaAccountCard}">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
@@ -379,11 +379,23 @@
                                 <TextBlock Text="{Binding MideaLoginStatus}" Classes="Hint Sub" TextWrapping="Wrap"
                                            IsVisible="{Binding MideaLoginStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                             </StackPanel>
-                            <Button Grid.Column="2" Classes="BtnGhost" Height="30" Padding="10,0" FontSize="12"
-                                    Content="切换账号" VerticalAlignment="Center"
-                                    Command="{Binding StartMideaAccountSwitchCommand}" />
+                            <StackPanel Grid.Column="2" Spacing="4" VerticalAlignment="Center"
+                                        IsEnabled="{Binding CanLoginMidea}">
+                                <Button Classes="BtnGhost" Height="30" Padding="10,0" FontSize="12"
+                                        Content="同步设备" Command="{Binding LoginMideaCommand}" />
+                                <Button Classes="BtnGhost" Height="30" Padding="10,0" FontSize="12"
+                                        Content="切换账号" Command="{Binding StartMideaAccountSwitchCommand}" />
+                            </StackPanel>
                         </Grid>
                     </Border>
+                    <StackPanel Spacing="4" IsVisible="{Binding HasMideaAccountOnlyDevices}">
+                        <TextBlock Text="美居账号设备" FontSize="13.5" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextBrush}" />
+                        <TextBlock Text="这些设备暂时只能查看。开启局域网接入后点「扫描」，发现的设备会移到下方的接入列表。"
+                                   Classes="Hint Sub" TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding MideaAccountOnlyDevices}"
+                                      ItemTemplate="{StaticResource MideaAccountDeviceTemplate}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

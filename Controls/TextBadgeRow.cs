@@ -29,6 +29,7 @@ public sealed class TextBadgeRow : Panel
 {
     // 本次排布算出的角标位置，与 Children[1..] 一一对应（隐藏项也占一格）
     private readonly List<Rect> _badgeRects = new();
+    private (double Trailing, double MaxHeight) _measuredBadges;
 
     // 已经挂上属性监听的孩子
     private readonly List<Control> _hooked = new();
@@ -85,7 +86,8 @@ public sealed class TextBadgeRow : Panel
         var available = double.IsFinite(availableSize.Width) ? availableSize.Width : double.PositiveInfinity;
         var text = Children[0];
 
-        var (trailing, badgeHeight) = MeasureBadges();
+        _measuredBadges = MeasureBadges();
+        var (trailing, badgeHeight) = _measuredBadges;
         var nameWidth = ResolveNameWidth(available, trailing);
 
         double textHeight = 0;
@@ -117,8 +119,9 @@ public sealed class TextBadgeRow : Panel
         var available = double.IsFinite(finalSize.Width) ? finalSize.Width : double.PositiveInfinity;
         var text = Children[0];
 
-        // 按排布宽度重新量一遍：数据绑定晚到的名称、刚显出来的角标都要按当前内容重新摆
-        var (trailing, badgeHeight) = MeasureBadges();
+        // 排布宽度可能因取整与测量时不同。在这里再 Measure 会让名称的期望尺寸
+        // 来回变化，触发父行反复布局。内容变化由 OnChildPropertyChanged 请求重新测量。
+        var (trailing, badgeHeight) = _measuredBadges;
         var nameWidth = ResolveNameWidth(available, trailing);
 
         double textHeight = 0;
@@ -128,7 +131,6 @@ public sealed class TextBadgeRow : Panel
 
         if (text.IsVisible)
         {
-            text.Measure(new Size(nameWidth, double.PositiveInfinity));
             textHeight = text.DesiredSize.Height;
             text.Arrange(new Rect(0, 0, nameWidth, textHeight));
             ReadLastLine(text, out lastLineWidth, out lastLineTop, out lastLineHeight);

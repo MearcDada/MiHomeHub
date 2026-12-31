@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MiHomeHub.csproj" />
+  <Project Path="Sdk/MiHomeHub.Plugin.Sdk/MiHomeHub.Plugin.Sdk.csproj" />
+</Solution>

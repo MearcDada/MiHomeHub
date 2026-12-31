@@ -85,6 +85,9 @@ public sealed class ThirdPartyDevice
     public string Did => $"{Brand}:{Id}";
 }
 
+/// <summary>仅在美居账号清单中出现的设备。没有本地连接，不参与轮询和控制。</summary>
+public sealed record MideaAccountDevice(string Name, string Detail);
+
 /// <summary>设置页展示的一行设备：只给界面用的摘要，不带密钥与原始报文。</summary>
 public sealed record ThirdPartyDeviceInfo(
     string Name, string Detail, bool Online, string Brand = "", string Id = "", bool Removable = false,

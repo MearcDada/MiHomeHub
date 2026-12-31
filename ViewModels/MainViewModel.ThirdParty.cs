@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading;
@@ -77,15 +78,53 @@ public partial class MainViewModel
     public string ThirdPartyPendingHint => ThirdPartySetupTab != 1
         ? "只添加自己的设备，其余点「忽略」后不再出现"
         : MideaLoggedIn
-            ? "账号下的设备已自动接入；其余点「忽略」后不再出现"
-            : "登录美居后显示产品型号与房间并自动接入；只添加自己的设备，其余点「忽略」";
+            ? "局域网发现的账号设备会自动接入。其余设备请确认归属后再添加"
+            : "登录美居后可查看账号清单。请只添加自己的设备";
 
     /// <summary>扫到但还没确认接入的设备总数：主页页头与扫描状态行用来提示待确认台数。</summary>
     [ObservableProperty] private int _thirdPartyPendingCount;
 
     partial void OnThirdPartyPendingCountChanged(int value) => OnPropertyChanged(nameof(ThirdPartyPageSummary));
 
-    /// <summary>美居账号：只用于登录取 v3 设备密钥。</summary>
+    // 账号清单保留在接入设置中，导航页另按开关和搜索词筛选。搜索时不重复读取加密存储。
+    private IReadOnlyList<MideaAccountDevice>? _mideaAccountOnlyDevices;
+    public IReadOnlyList<MideaAccountDevice> MideaAccountOnlyDevices =>
+        DeveloperEntriesVisible && MideaLoggedIn
+            ? _mideaAccountOnlyDevices ??= ThirdPartyHub.Instance.MideaAccountOnlyDevices()
+            : [];
+
+    public bool HasMideaAccountOnlyDevices => MideaAccountOnlyDevices.Count > 0;
+    public IReadOnlyList<MideaAccountDevice> ThirdPartyPageMideaDevices { get; private set; } = [];
+    public bool HasThirdPartyPageMideaDevices => ThirdPartyPageMideaDevices.Count > 0;
+    public bool ShowThirdPartyLanSettings => ThirdPartySetupTab is 0 or 1;
+
+    private void RefreshMideaAccountDevices()
+    {
+        _mideaAccountOnlyDevices = null;
+        OnPropertyChanged(nameof(MideaAccountOnlyDevices));
+        OnPropertyChanged(nameof(HasMideaAccountOnlyDevices));
+        FilterMideaAccountDevices();
+    }
+
+    private void FilterMideaAccountDevices()
+    {
+        IReadOnlyList<MideaAccountDevice> rows = ThirdPartyEnabled ? MideaAccountOnlyDevices : [];
+        var query = SearchText.Trim();
+        if (query.Length > 0)
+            rows = rows.Where(d => d.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
+                || d.Detail.Contains(query, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (ThirdPartyPageMideaDevices.SequenceEqual(rows)) return;
+        ThirdPartyPageMideaDevices = rows;
+        OnPropertyChanged(nameof(ThirdPartyPageMideaDevices));
+        OnPropertyChanged(nameof(HasThirdPartyPageMideaDevices));
+        OnPropertyChanged(nameof(ThirdPartyPageSummary));
+        OnPropertyChanged(nameof(ShowThirdPartyPageLoading));
+        OnPropertyChanged(nameof(ShowThirdPartyPageEmpty));
+        OnPropertyChanged(nameof(ShowThirdPartyRefreshing));
+        OnPropertyChanged(nameof(ThirdPartyStatusLine));
+    }
+
+    /// <summary>美居账号：同步设备档案并授权已发现的 V3 设备。</summary>
     [ObservableProperty] private string _mideaAccount = ThirdPartyHub.Instance.MideaAccount;
 
     /// <summary>美居密码：登录成功后加密保存，这里回填上次存下的密码。</summary>
@@ -167,26 +206,17 @@ public partial class MainViewModel
         }
 
         MideaLoggingIn = true;
-        MideaLoginStatus = "正在登录美居…";
+        MideaLoginStatus = "正在同步美居设备…";
         try
         {
-            var (ok, total, detail) = await ThirdPartyHub.Instance.AuthorizeMideaAsync(account, password, CancellationToken.None);
-            var noTargets = total == 0;
-            if (noTargets)
-            {
-                MideaLoginStatus = "登录成功；之后扫到的 v3 设备会自动用这个账号授权，不用再登录";
-            }
-            else if (ok == total)
-            {
-                MideaLoginStatus = $"登录成功，{ok} 台设备已授权";
-            }
-            else
-            {
-                // 0/N 时把云端给的原因直接摆出来，避免用户只能靠猜
-                MideaLoginStatus = string.IsNullOrWhiteSpace(detail)
-                    ? $"登录成功，{ok}/{total} 台设备取到密钥（其余需在美居 App 里重试）"
-                    : $"登录成功，{ok}/{total} 台设备取到密钥：{detail}";
-            }
+            var (ok, total, detail, catalogSynced) =
+                await ThirdPartyHub.Instance.AuthorizeMideaAsync(account, password, CancellationToken.None);
+            MideaLoginStatus = catalogSynced
+                ? $"已同步美居账号中的 {ThirdPartyHub.Instance.MideaCloudDeviceCount} 台设备"
+                : "已登录，设备清单同步失败，请重试。已有清单可能已过期";
+            if (total > 0)
+                MideaLoginStatus += $" · 已授权 {ok}/{total} 台 V3 设备"
+                    + (string.IsNullOrWhiteSpace(detail) ? "" : $"（{detail}）");
 
             if (!string.IsNullOrWhiteSpace(detail)) Log($"美居取密钥失败：{detail}");
 
@@ -194,23 +224,10 @@ public partial class MainViewModel
             MideaLoggedInAccount = account;
             MideaLoggedIn = true;
             MideaSwitchingAccount = false;
+            // 即使局域网接入关闭、还未选择米家家庭或本地发现失败，账号清单也能单独展示。
+            RefreshMideaAccountDevices();
             // 重新扫描一次把新授权的 v3 设备投影进列表（顺带刷新 IP）
             await ScanThirdPartyInternalAsync(force: true);
-
-            // 登录时还没扫到设备的话，按重扫后的真实结果改写状态：
-            // 账号下明明有设备却一台没扫到就直接说清楚原因，别只留一句「之后扫到会自动授权」让人干等
-            if (noTargets)
-            {
-                var rows = ThirdPartyHub.Instance.DevicesForDisplay("midea");
-                var needAuth = rows.Count(r => r.NeedsAuth);
-                var cloudCount = ThirdPartyHub.Instance.MideaCloudDeviceCount;
-                if (rows.Count > 0 && needAuth == 0)
-                    MideaLoginStatus = $"登录成功，{rows.Count} 台设备已接入";
-                else if (rows.Count > 0)
-                    MideaLoginStatus = $"登录成功，{rows.Count - needAuth}/{rows.Count} 台设备已授权（其余需在美居 App 里重试）";
-                else if (cloudCount > 0)
-                    MideaLoginStatus = $"登录成功；账号下有 {cloudCount} 台设备，但局域网没扫到：确认电脑和家电连同一个 Wi-Fi、没开 AP 隔离，或在「格力」页填手工 IP 后点扫描";
-            }
         }
         catch (Exception ex)
         {
@@ -856,6 +873,7 @@ public partial class MainViewModel
     {
         AppSettingsStore.SetThirdPartyEnabled(value);
         OnPropertyChanged(nameof(CanScanThirdParty));
+        FilterMideaAccountDevices();
         if (!value)
         {
             // 关：只把第三方那一段摘掉，米家设备与配置原样保留
@@ -978,7 +996,7 @@ public partial class MainViewModel
                         ? pending > 0
                             ? $"发现 {found} 台设备，其中 {pending} 台待确认：在下方「发现新设备」里点「添加」或「忽略」"
                             : $"发现 {found} 台设备"
-                        : "没有发现设备：确认电脑和空调在同一网段、2.4G、没开 AP 隔离，或填手工 IP 再扫";
+                        : "局域网未发现设备，请确认电脑和家电在同一网络，或在「接入设置」填写设备 IP 后重试";
                 }
 
                 // 刚接进来的设备先补一拍状态，卡片不用等下一次轮询才亮
@@ -1094,6 +1112,7 @@ public partial class MainViewModel
 
     private void RefreshThirdPartyRows()
     {
+        RefreshMideaAccountDevices();
         var roomOptions = BuildThirdPartyRoomOptions();
 
         // 只列当前品牌页签自己的设备：格力页不混入美的 / 石头 / 涂鸦，水电燃气页不显示
@@ -1211,6 +1230,7 @@ public partial class MainViewModel
 
     partial void OnThirdPartySetupTabChanged(int value)
     {
+        OnPropertyChanged(nameof(ShowThirdPartyLanSettings));
         RefreshThirdPartyRows();
         if (value == 2 && DeveloperEntriesVisible)
             _ = ThirdPartyHub.Instance.CheckRoborockAuthAsync(CancellationToken.None);
@@ -1238,11 +1258,12 @@ public partial class MainViewModel
 
     /// <summary>页头说明：接入后就报在线 / 离线台数；只扫到没确认的设备时提示去接入设置挑。</summary>
     public string ThirdPartyPageSummary =>
-        ThirdPartyPageDevices.Count + ThirdPartyPageOfflineDevices.Count == 0
+        ThirdPartyPageDevices.Count + ThirdPartyPageOfflineDevices.Count == 0 && !HasThirdPartyPageMideaDevices
             ? ThirdPartyPendingCount > 0
                 ? $"发现 {ThirdPartyPendingCount} 台新设备待确认，点右上角「接入设置」添加"
                 : "格力 / 美的 / 石头 / 涂鸦 / 海尔这类接入的设备会集中在这里"
-            : $"局域网直连 · 在线 {ThirdPartyPageDevices.Count} 台 · 离线 {ThirdPartyPageOfflineDevices.Count} 台"
+            : $"在线 {ThirdPartyPageDevices.Count} 台 · 离线 {ThirdPartyPageOfflineDevices.Count} 台"
+              + (HasThirdPartyPageMideaDevices ? $" · 美居待发现 {ThirdPartyPageMideaDevices.Count} 台" : "")
               + (ThirdPartyPendingCount > 0 ? $" · {ThirdPartyPendingCount} 台待确认" : "");
 
     /// <summary>
@@ -1253,18 +1274,18 @@ public partial class MainViewModel
     public bool ShowThirdPartyPageLoading =>
         DeveloperEntriesVisible && _client is not null && ThirdPartyEnabled && ThirdPartyHub.Instance.Enabled
         && (ThirdPartyScanning || !_thirdPartyScanSettled)
-        && !HasThirdPartyPageDevices && !HasThirdPartyPageOfflineDevices;
+        && !HasThirdPartyPageDevices && !HasThirdPartyPageOfflineDevices && !HasThirdPartyPageMideaDevices;
 
     /// <summary>空态：加载态之外、一台都没有时才出现。</summary>
     public bool ShowThirdPartyPageEmpty =>
-        !ShowThirdPartyPageLoading && !HasThirdPartyPageDevices && !HasThirdPartyPageOfflineDevices;
+        !ShowThirdPartyPageLoading && !HasThirdPartyPageDevices && !HasThirdPartyPageOfflineDevices && !HasThirdPartyPageMideaDevices;
 
     /// <summary>
     /// 缓存里的卡片已经铺出来、后台正在扫描刷新：只在状态行前转个小圈，
     /// 不挡已有设备，扫完自动对齐。
     /// </summary>
     public bool ShowThirdPartyRefreshing =>
-        ThirdPartyScanning && (HasThirdPartyPageDevices || HasThirdPartyPageOfflineDevices);
+        ThirdPartyScanning && (HasThirdPartyPageDevices || HasThirdPartyPageOfflineDevices || HasThirdPartyPageMideaDevices);
 
     /// <summary>状态行文案：缓存卡片已在屏、后台正在刷新时这一行直接换成正在扫描，不再另弹一条提示。</summary>
     public string ThirdPartyStatusLine => ShowThirdPartyRefreshing
@@ -1277,6 +1298,7 @@ public partial class MainViewModel
     /// </summary>
     private void RefreshThirdPartyPage()
     {
+        FilterMideaAccountDevices();
         var scoped = _cardDevices.Where(d => d.IsThirdParty && !d.IsHidden && MatchesSearch(d)).ToList();
         var online = OrderDevices(scoped.Where(d => d.IsOnline)).ToList();
         var offline = OrderDevices(scoped.Where(d => !d.IsOnline)).ToList();
@@ -1354,6 +1376,7 @@ public partial class MainViewModel
             ThirdPartyPendingCount = 0;
             ThirdPartyDeviceItems.Clear();
             ThirdPartyPendingItems.Clear();
+            RefreshMideaAccountDevices();
             // 插件市场属于开发模式功能：关掉开发模式时整页收起，重新打开再按需拉清单
             PluginMarketItems.Clear();
             PluginMarketStatus = "打开本页自动获取插件清单";

@@ -114,6 +114,17 @@
             </ctl:RecyclingItemsControl>
         </StackPanel>
 
+        <Border Classes="Card" IsVisible="{Binding HasThirdPartyPageMideaDevices}">
+            <StackPanel Spacing="4">
+                <TextBlock Text="美居账号设备" FontSize="14.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextBrush}" />
+                <TextBlock Text="这些设备暂时只能查看。请在「接入设置 → 美的」中检查局域网连接或填写设备 IP。"
+                           Classes="Hint Sub" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding ThirdPartyPageMideaDevices}"
+                              ItemTemplate="{StaticResource MideaAccountDeviceTemplate}" />
+            </StackPanel>
+        </Border>
+
         <views:EmptyState IsVisible="{Binding ShowThirdPartyPageEmpty}"
                           Icon="{StaticResource GeoWifi}"
                           Title="还没有第三方设备"

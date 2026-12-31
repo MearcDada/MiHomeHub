@@ -1025,8 +1025,8 @@ public sealed class ThirdPartyHub
             new ThirdPartyCommand(ThirdPartyCommandKind.Start, start ? 1 : 0), ct);
     }
 
-    /// <summary>美居账号登录：只给已发现的 v3 设备换 token，返回成功 / 总数 / 失败原因。</summary>
-    public Task<(int Ok, int Total, string Detail)> AuthorizeMideaAsync(
+    /// <summary>美居登录后同步账号清单，另给已发现的 V3 设备授权。</summary>
+    public Task<(int Ok, int Total, string Detail, bool CatalogSynced)> AuthorizeMideaAsync(
         string account, string password, CancellationToken ct)
     {
         var provider = _providers.OfType<MideaProvider>().FirstOrDefault()
@@ -1039,6 +1039,15 @@ public sealed class ThirdPartyHub
 
     /// <summary>美居账号下的设备台数（最近一次登录拉到的云端设备清单）。</summary>
     public int MideaCloudDeviceCount => MideaProvider.CloudDeviceCount();
+
+    public IReadOnlyList<MideaAccountDevice> MideaAccountOnlyDevices()
+    {
+        lock (_lock)
+        {
+            var cachedIds = _cachedDevices.Where(c => c.Device.Brand == "midea").Select(c => c.Device.Id);
+            return _providers.OfType<MideaProvider>().First().AccountOnlyDevices(cachedIds);
+        }
+    }
 
     /// <summary>美居上次登录成功保存的密码（加密落盘，只用于回填输入框）。</summary>
     public string MideaPassword => MideaProvider.Password;

@@ -4,6 +4,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
@@ -79,34 +80,29 @@ public class MijiaClient : IDisposable
     internal async Task<JsonElement> RequestRawAsync(string uri, object dataObj, string baseUrl)
     {
         var (bytes, nonce) = await PostSignedAsync(uri, dataObj, baseUrl);
+        return await ParseResponseAsync(bytes, _auth.Auth.SSecurity, nonce);
+    }
 
-        JsonElement ret;
-        try
+    // 明文信封和加密数据共用接口。先识别格式，避免把密文和 gzip 逐层当作 JSON 试读。
+    internal static async Task<JsonElement> ParseResponseAsync(byte[] bytes, string ssecurity, string nonce)
+    {
+        if (bytes is not [0x1F, 0x8B, ..])
         {
-            ret = JsonSerializer.Deserialize<JsonElement>(Encoding.UTF8.GetString(bytes));
-        }
-        catch
-        {
-            // 加密响应：RC4 解密（可能 gzip）
-            var signedNonce = MijiaCrypto.SignedNonce(_auth.Auth.SSecurity, nonce);
-            var dec = MijiaCrypto.Rc4Decrypt(signedNonce, Encoding.UTF8.GetString(bytes).Trim());
-            try
-            {
-                var s = Encoding.UTF8.GetString(dec);
-                ret = JsonSerializer.Deserialize<JsonElement>(s);
-            }
-            catch
-            {
-                // gzip
-                using var ms = new MemoryStream(dec);
-                using var gz = new GZipStream(ms, CompressionMode.Decompress);
-                using var sr = new StreamReader(gz, Encoding.UTF8);
-                var s = await sr.ReadToEndAsync();
-                ret = JsonSerializer.Deserialize<JsonElement>(s);
-            }
+            var text = Encoding.UTF8.GetString(bytes).TrimStart('\uFEFF').Trim();
+            if (text.Length == 0 || text[0] is '{' or '[' or '"' || text is "true" or "false" or "null"
+                || double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out _))
+                return JsonElement.Parse(text);
+
+            var signedNonce = MijiaCrypto.SignedNonce(ssecurity, nonce);
+            bytes = MijiaCrypto.Rc4Decrypt(signedNonce, text);
         }
 
-        return ret;
+        if (bytes is not [0x1F, 0x8B, ..])
+            return JsonElement.Parse(bytes);
+
+        using var stream = new MemoryStream(bytes, writable: false);
+        using var gzip = new GZipStream(stream, CompressionMode.Decompress);
+        return await JsonSerializer.DeserializeAsync<JsonElement>(gzip);
     }
 
     /// <summary>签名并 POST，返回原始响应字节与本次 nonce（解密要用同一个 nonce 推 signedNonce）。</summary>

@@ -99,13 +99,13 @@
                     </Viewbox>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="10,0,8,0" Orientation="Horizontal" Spacing="6"
-                            VerticalAlignment="Center">
+                            VerticalAlignment="Center" DataContext="{Binding MediaSpeaker}">
                     <Ellipse Classes="StatusDot" Width="6" Height="6" VerticalAlignment="Center"
-                             Classes.is-on="{Binding MediaSpeaker.IsOnline}"
-                             Classes.is-warn="{Binding !MediaSpeaker.IsOnline}" />
+                             Classes.is-on="{Binding IsOnline}"
+                             Classes.is-warn="{Binding !IsOnline}" />
                     <TextBlock FontSize="11" VerticalAlignment="Center"
                                Foreground="{DynamicResource Text3Brush}"
-                               Text="{Binding MediaSpeaker.IsOnline, Converter={x:Static conv:BoolTextConverter.Instance}, ConverterParameter='在线|离线'}" />
+                               Text="{Binding IsOnline, Converter={x:Static conv:BoolTextConverter.Instance}, ConverterParameter='在线|离线'}" />
                 </StackPanel>
                 <ctl:OptionPicker Grid.Column="2" Classes="wide"
                                   VerticalAlignment="Center" HorizontalAlignment="Stretch"
@@ -203,7 +203,8 @@
                         </Viewbox>
                         <TextBlock FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center"
                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
-                                   Text="{Binding MediaSpeaker.SpeakerVolume, StringFormat='{}{0}%'}" />
+                                   DataContext="{Binding MediaSpeaker}"
+                                   Text="{Binding SpeakerVolume, StringFormat='{}{0}%'}" />
                     </StackPanel>
                 </Button>
                 <!-- 音量浮层：点胶囊在它下方弹出；点面板别处 / 关掉浮层 / 窗口失焦都收起 -->
@@ -213,7 +214,7 @@
                             BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
                             CornerRadius="14" Padding="12,10,12,6"
                             BoxShadow="0 10 24 0 #33000000">
-                        <StackPanel Width="186" Spacing="4">
+                        <StackPanel Width="186" Spacing="4" DataContext="{Binding MediaSpeaker}">
                             <Grid ColumnDefinitions="*,Auto">
                                 <TextBlock Text="音量" FontSize="10.5" VerticalAlignment="Center"
                                            Foreground="{DynamicResource Text3Brush}" />
@@ -224,7 +225,7 @@
                                     <Panel>
                                         <TextBlock x:Name="VolReadText" FontSize="11" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource Accent2Brush}"
-                                                   Text="{Binding MediaSpeaker.SpeakerVolume, StringFormat='{}{0}%'}" />
+                                                   Text="{Binding SpeakerVolume, StringFormat='{}{0}%'}" />
                                         <TextBox x:Name="VolInputBox" Classes="VolInline" IsVisible="False"
                                                  Foreground="{DynamicResource Accent2Brush}"
                                                  CaretBrush="{DynamicResource Accent2Brush}"
@@ -235,8 +236,8 @@
                             </Grid>
                             <Slider x:Name="VolSlider" Classes="DrSlider"
                                     Minimum="0" Maximum="100" TickFrequency="1"
-                                    IsEnabled="{Binding MediaSpeaker.IsOnline}"
-                                    Value="{Binding MediaSpeaker.SpeakerVolume, Mode=TwoWay}" />
+                                    IsEnabled="{Binding IsOnline}"
+                                    Value="{Binding SpeakerVolume, Mode=TwoWay}" />
                         </StackPanel>
                     </Border>
                 </Popup>

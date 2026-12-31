@@ -4,9 +4,22 @@
     xmlns:ani="clr-namespace:Avalonia.Animation.Easings;assembly=Avalonia.Base"
     xmlns:conv="clr-namespace:MiHomeHub.Converters"
     xmlns:ctl="clr-namespace:MiHomeHub.Controls"
+    xmlns:tpc="clr-namespace:MiHomeHub.Services.ThirdParty"
     xmlns:vm="clr-namespace:MiHomeHub.ViewModels"
     xmlns:m="clr-namespace:MiHomeHub.Models">
             <!-- ======== 全局 DataTemplate：设备卡/骨架卡/场景迷你卡（MainWindow 与 HomeView 共用） ======== -->
+            <DataTemplate x:Key="MideaAccountDeviceTemplate" x:DataType="tpc:MideaAccountDevice">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,9,0,3">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextBrush}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Detail}" Classes="Hint Sub" TextWrapping="Wrap"
+                                   IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="待局域网发现" FontSize="11.5" VerticalAlignment="Center"
+                               Foreground="{DynamicResource AmberBrush}" />
+                </Grid>
+            </DataTemplate>
             <!-- 加载骨架：与设备卡同尺寸同圆角，先用占位块占住宫格，真设备到手整块换掉 -->
             <DataTemplate x:Key="SkeletonCardTemplate" x:DataType="x:String">
                 <Border Classes="SkelCard">
@@ -342,8 +355,9 @@
                             <!-- 用户自定义的设备图：铺满 48 圆角框，盖住真机图 / 矢量图标 -->
                             <ctl:RoundedImage Width="48" Height="48" CornerRadius="12"
                                               IsHitTestVisible="False"
-                                              IsVisible="{Binding HasCustomIcon}"
-                                              Source="{Binding CustomIcon.Image}" />
+                                              DataContext="{Binding CustomIcon}"
+                                              IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                              Source="{Binding Image}" />
                         </Panel>
                         <!-- 右内距留 0：中列和电源列之间本来就空着一截，把这点宽度让给读数和名称；
                              读数标签最多压到电源键前一点，不会真的盖住按钮 -->
@@ -585,8 +599,9 @@
                                     <!-- 自定义图铺满整枚 38 圆角底，别在四周留出图标底色 -->
                                     <ctl:RoundedImage CornerRadius="13"
                                                       IsHitTestVisible="False"
-                                                      IsVisible="{Binding HasCustomIcon}"
-                                                      Source="{Binding CustomIcon.Image}" />
+                                                      DataContext="{Binding CustomIcon}"
+                                                      IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                      Source="{Binding Image}" />
                                 </Panel>
                             </Border>
                             <!-- 中：只显示名称，不再带摘要副标题 -->
@@ -665,8 +680,9 @@
                             <!-- 自定义图铺满 46 圆角底 -->
                             <ctl:RoundedImage CornerRadius="15"
                                               IsHitTestVisible="False"
-                                              IsVisible="{Binding HasCustomIcon}"
-                                              Source="{Binding CustomIcon.Image}" />
+                                              DataContext="{Binding CustomIcon}"
+                                              IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                              Source="{Binding Image}" />
                         </Panel>
                     </Border>
                     <!-- 中：只显示名称；自动化在名称下方加一排设备图标链（触发侧 ▶ 动作侧） -->
@@ -836,8 +852,9 @@
                             <!-- 自定义图铺满 46 圆角底 -->
                             <ctl:RoundedImage CornerRadius="16"
                                               IsHitTestVisible="False"
-                                              IsVisible="{Binding HasCustomIcon}"
-                                              Source="{Binding CustomIcon.Image}" />
+                                              DataContext="{Binding CustomIcon}"
+                                              IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                              Source="{Binding Image}" />
                         </Panel>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12,0,10,0" Spacing="6">
@@ -901,8 +918,9 @@
                             <!-- 自定义图铺满 28 圆角底 -->
                             <ctl:RoundedImage CornerRadius="10"
                                               IsHitTestVisible="False"
-                                              IsVisible="{Binding HasCustomIcon}"
-                                              Source="{Binding CustomIcon.Image}" />
+                                              DataContext="{Binding CustomIcon}"
+                                              IsVisible="{Binding $self.Source, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                              Source="{Binding Image}" />
                         </Panel>
                     </Border>
                     <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
